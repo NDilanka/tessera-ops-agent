@@ -99,6 +99,30 @@ export function Copilot() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages, open]);
 
+  // Turnstile tokens are single-use. After each send settles (success OR failure)
+  // clear the spent token and reset the widget so a fresh one is minted for the
+  // next send — otherwise message #2 resends the used token and 403s.
+  const wasBusyRef = useRef(false);
+  useEffect(() => {
+    if (busy) {
+      wasBusyRef.current = true;
+      return;
+    }
+    if (!wasBusyRef.current) return; // nothing sent yet
+    wasBusyRef.current = false;
+    if (!siteKey) return;
+    tokenRef.current = null;
+    setTokenReady(false);
+    const w = window as unknown as { turnstile?: { reset: () => void } };
+    if (w.turnstile) {
+      try {
+        w.turnstile.reset();
+      } catch {
+        /* widget not mounted yet — the render callback will supply a token */
+      }
+    }
+  }, [busy, siteKey]);
+
   // Load and render the Turnstile widget when configured.
   useEffect(() => {
     if (!siteKey || !open) return;
@@ -141,9 +165,21 @@ export function Copilot() {
     };
   }, [siteKey, open]);
 
+  // A mutating call on the latest assistant message still awaiting the operator's
+  // decision. A new user turn while it's pending would produce a broken model
+  // call, so we block sends until it's approved or rejected.
+  const pendingApproval = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.role !== "assistant") continue;
+      return m.parts.some((p) => (p as ToolPart).state === "approval-requested");
+    }
+    return false;
+  })();
+
   function submit(prompt: string) {
     const trimmed = prompt.trim();
-    if (!trimmed || busy) return;
+    if (!trimmed || busy || pendingApproval) return;
     setNotice(null);
     if (siteKey && !tokenReady) {
       setNotice("Please complete the verification below before sending.");
@@ -233,6 +269,12 @@ export function Copilot() {
           </div>
         )}
 
+        {pendingApproval && (
+          <div className={styles.notice} role="status">
+            Approve or reject the pending action first
+          </div>
+        )}
+
         <form
           className={styles.inputRow}
           onSubmit={(e) => {
@@ -244,10 +286,14 @@ export function Copilot() {
             className={styles.input}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Ask the copilot…"
-            disabled={busy}
+            placeholder={pendingApproval ? "Awaiting your approval…" : "Ask the copilot…"}
+            disabled={busy || pendingApproval}
           />
-          <button className={styles.send} type="submit" disabled={busy || !text.trim()}>
+          <button
+            className={styles.send}
+            type="submit"
+            disabled={busy || pendingApproval || !text.trim()}
+          >
             Send
           </button>
         </form>

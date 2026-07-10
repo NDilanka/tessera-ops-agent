@@ -51,7 +51,8 @@ export const SCHEMA_STATEMENTS: string[] = [
     entity     TEXT NOT NULL,           -- customer | subscription | invoice | ticket
     entityId   TEXT NOT NULL,
     detail     TEXT NOT NULL,           -- human-readable summary of the change
-    createdAt  TEXT NOT NULL            -- ISO 8601
+    createdAt  TEXT NOT NULL,           -- ISO 8601
+    toolCallId TEXT                     -- copilot tool-call id (idempotency key), NULL for manual actions
   )`,
 
   // Mock outbox for the copilot's sendEmail tool. Nothing is actually sent —

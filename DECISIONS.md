@@ -25,6 +25,19 @@ and the split audit actor (`approved` vs `rejected by operator`) makes that
 accountability legible. Reads are safe and idempotent, so gating them would just
 add friction.
 
+**Where the trust actually sits (be honest).** The approval decision rides in the
+client-held message history — the operator's approve/reject travels back inside
+the conversation the browser POSTs — so this gate is a UI-flow convenience, not a
+security boundary: a crafted POST could simply *assert* that a mutating call was
+approved and the server would run it. For this unauthenticated demo that's an
+acceptable, stated limitation — the same dashboard's manual server actions are
+equally open to anyone who can reach the route, so the copilot adds no new trust
+assumption. In production I'd persist pending tool calls server-side keyed by
+their `toolCallId` (approving looks up and clears that record) or authenticate the
+route, so an approval can't be forged by replaying or hand-editing the history.
+(Executed calls are already idempotent per `toolCallId` via `audit_log`, which
+closes the double-execution race but not the forgery one.)
+
 **When I'd do it differently.** For low-stakes, easily-reversible actions at
 higher volume (e.g. tagging a ticket), I'd allow auto-execute with an undo window
 and after-the-fact review instead of upfront approval. And I'd make the approval
@@ -110,7 +123,7 @@ choosing to email the right customer, drafting subject/body, and the operator
 approving it — not SMTP. A real provider (Resend, SES, Postmark) would add API
 keys, deliverability config, and the risk of the demo emailing real inboxes from
 seed data, for zero added insight. Persisting to a table keeps the action real,
-inspectable, and reversible by the hourly demo reset.
+inspectable, and reversible by the daily demo reset.
 
 **When I'd do it differently.** In production `sendEmail`'s executor would call a
 real provider and record the returned message id — a change isolated to that one

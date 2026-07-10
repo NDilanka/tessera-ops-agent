@@ -10,8 +10,7 @@
  * 2026-07-10, where it is listed as the "fastest, most cost-efficient version of
  * GPT-5"). Talking through the Vercel AI SDK's `@ai-sdk/openai` provider means
  * swapping models is a **one-line change** here: point COPILOT_MODEL at any other
- * OpenAI model id (e.g. "gpt-5-mini", or a newer tier like "gpt-5.6-luna") and
- * nothing else changes.
+ * OpenAI model id (e.g. "gpt-5-mini") and nothing else changes.
  */
 export const COPILOT_MODEL = "gpt-5-nano";
 

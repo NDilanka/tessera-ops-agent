@@ -79,11 +79,18 @@ page. Chat with streamed responses and **visible tool-call activity**. Try:
     `updateTicketStatus`.
 - **Approval loop:** mutating tools are defined with `needsApproval: true`, so the
   AI SDK pauses and streams the pending call to the UI, which renders a
-  **confirmation card** showing exactly what will happen. On **Approve** the
-  server runs the tool and the agent loop continues; on **Reject** the tool never
-  runs and the model is told it was declined. Every executed mutation writes
-  `audit_log` as **`copilot (approved by operator)`**; every rejection as
-  **`copilot (rejected by operator)`** — visible on `/audit`.
+  **confirmation card** showing exactly what will happen. In this demo the
+  approval gate lives in the **UI flow** — the approve/reject decision travels in
+  the client-held message history — so a mutation isn't run until the operator
+  Approves *in that flow*; on **Approve** the server runs the tool and the agent
+  loop continues; on **Reject** the tool never runs and the model is told it was
+  declined. Every executed mutation writes `audit_log` as
+  **`copilot (approved by operator)`**; every rejection as
+  **`copilot (rejected by operator)`** — visible on `/audit`. Executed calls are
+  idempotent per tool-call id, so a double-approve can't apply twice. This client
+  trust is fine for an unauthenticated demo but wouldn't hold under real load —
+  see [`DECISIONS.md`](./DECISIONS.md) §1 for how I'd harden it (server-side
+  pending calls / route auth).
 - **Structured errors:** tool failures (invoice not found, refunding a void
   invoice) return typed `{ ok: false, error, message }` results the model relays —
   they never throw.
@@ -119,8 +126,10 @@ npm run eval    # needs OPENAI_API_KEY
 
 `app/api/cron/reset/route.ts` reseeds the database to the fixed dataset (shared
 with `npm run seed` via `lib/seed.ts`). It's guarded by `CRON_SECRET`
-(`Authorization: Bearer <secret>`) and wired to an hourly [Vercel
-Cron](https://vercel.com/docs/cron-jobs) entry in `vercel.json`.
+(`Authorization: Bearer <secret>`) and wired to a **daily** [Vercel
+Cron](https://vercel.com/docs/cron-jobs) entry in `vercel.json` (`0 0 * * *`) —
+the Hobby plan allows only daily cron; a finer (e.g. hourly) reset is possible on
+Pro.
 
 ## Database
 

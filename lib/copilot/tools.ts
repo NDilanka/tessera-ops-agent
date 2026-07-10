@@ -16,7 +16,7 @@ import { tool } from "ai";
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { db } from "../db";
-import { recordAudit } from "../audit";
+import { recordAudit, toolCallAudited } from "../audit";
 import { toolSpecs } from "./specs";
 import {
   getCustomers,
@@ -34,6 +34,17 @@ import {
 export const ACTOR_APPROVED = "copilot (approved by operator)";
 /** Audit actor for a mutation the operator rejected in the copilot UI. */
 export const ACTOR_REJECTED = "copilot (rejected by operator)";
+
+/**
+ * Structured result returned when a mutating tool call has already been applied.
+ * Guards against the double-approve / concurrent-POST race (e.g. an extendTrial
+ * compounding 14→28 days) by making each approved tool call idempotent.
+ */
+const DUPLICATE_RESULT = {
+  ok: false as const,
+  error: "duplicate" as const,
+  message: "This action was already applied.",
+};
 
 // Revalidate the dashboard pages a mutation can affect so server components
 // reflect the change without a manual refresh.
@@ -131,7 +142,8 @@ export const copilotTools = {
   issueRefund: tool({
     ...toolSpecs.issueRefund,
     needsApproval: true,
-    execute: async ({ invoiceId, reason }) => {
+    execute: async ({ invoiceId, reason }, { toolCallId }) => {
+      if (await toolCallAudited(toolCallId, ACTOR_APPROVED)) return DUPLICATE_RESULT;
       const invoice = await getInvoiceById(invoiceId);
       if (!invoice) {
         return { ok: false as const, error: "not_found", message: `Invoice ${invoiceId} not found.` };
@@ -153,6 +165,7 @@ export const copilotTools = {
         entity: "invoice",
         entityId: invoiceId,
         detail: `Invoice ${invoiceId} refunded (was ${invoice.status}). Reason: ${reason}`,
+        toolCallId,
       });
       revalidateAll(invoice.customerId);
       return { ok: true as const, invoiceId, newStatus: "refunded", previousStatus: invoice.status };
@@ -163,7 +176,8 @@ export const copilotTools = {
   extendTrial: tool({
     ...toolSpecs.extendTrial,
     needsApproval: true,
-    execute: async ({ customerId, days }) => {
+    execute: async ({ customerId, days }, { toolCallId }) => {
+      if (await toolCallAudited(toolCallId, ACTOR_APPROVED)) return DUPLICATE_RESULT;
       const customer = await getCustomerById(customerId);
       if (!customer) {
         return { ok: false as const, error: "not_found", message: `Customer ${customerId} not found.` };
@@ -190,6 +204,7 @@ export const copilotTools = {
         entity: "subscription",
         entityId: trialSub.id,
         detail: `Trial for ${customer.company} (${customerId}) extended ${days} day(s): ${trialSub.trialEndsAt} → ${newEnd}.`,
+        toolCallId,
       });
       revalidateAll(customerId);
       return {
@@ -206,7 +221,8 @@ export const copilotTools = {
   sendEmail: tool({
     ...toolSpecs.sendEmail,
     needsApproval: true,
-    execute: async ({ customerId, subject, body }) => {
+    execute: async ({ customerId, subject, body }, { toolCallId }) => {
+      if (await toolCallAudited(toolCallId, ACTOR_APPROVED)) return DUPLICATE_RESULT;
       const customer = await getCustomerById(customerId);
       if (!customer) {
         return { ok: false as const, error: "not_found", message: `Customer ${customerId} not found.` };
@@ -223,6 +239,7 @@ export const copilotTools = {
         entity: "customer",
         entityId: customerId,
         detail: `Email sent to ${customer.email} — subject: "${subject}".`,
+        toolCallId,
       });
       revalidateAll(customerId);
       return { ok: true as const, to: customer.email, subject };
@@ -233,7 +250,8 @@ export const copilotTools = {
   updateTicketStatus: tool({
     ...toolSpecs.updateTicketStatus,
     needsApproval: true,
-    execute: async ({ ticketId, status }) => {
+    execute: async ({ ticketId, status }, { toolCallId }) => {
+      if (await toolCallAudited(toolCallId, ACTOR_APPROVED)) return DUPLICATE_RESULT;
       const ticket = await getTicketById(ticketId);
       if (!ticket) {
         return { ok: false as const, error: "not_found", message: `Ticket ${ticketId} not found.` };
@@ -252,6 +270,7 @@ export const copilotTools = {
         entity: "ticket",
         entityId: ticketId,
         detail: `Ticket ${ticketId} status changed ${previous} → ${status}.`,
+        toolCallId,
       });
       revalidateAll(ticket.customerId);
       return { ok: true as const, ticketId, status, previousStatus: previous };
