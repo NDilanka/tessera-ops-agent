@@ -15,6 +15,10 @@
 //
 // Scripts use RELATIVE imports with `.js` extensions (tsx runs outside the
 // Next.js/tsconfig path resolution).
+//
+// `./load-env.js` first so OPENAI_API_KEY can come from .env.local, not just the
+// shell.
+import "./load-env.js";
 import { promises as fs } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";

@@ -6,6 +6,10 @@
 //
 // Scripts use RELATIVE imports with `.js` extensions because tsx runs them
 // outside the Next.js/tsconfig path resolution.
+//
+// `./load-env.js` MUST come first: it loads .env.local before lib/seed.js pulls
+// in lib/db.ts, which reads TURSO_* from process.env at import time.
+import "./load-env.js";
 import { runSeed } from "../lib/seed.js";
 
 runSeed()
