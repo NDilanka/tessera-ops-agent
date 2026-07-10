@@ -1,0 +1,37 @@
+[
+  { "command": "Look up Fjordly", "type": "read", "expectedTool": "lookupCustomer", "expectedArgs": { "query": "Fjordly" } },
+  { "command": "What's the account status for Brightloop?", "type": "read", "expectedTool": "lookupCustomer", "expectedArgs": { "query": "Brightloop" } },
+  { "command": "Pull up the customer with email ingrid@fjordly.no", "type": "read", "expectedTool": "lookupCustomer", "expectedArgs": { "query": "ingrid@fjordly.no" } },
+  { "command": "Show me all open invoices", "type": "read", "expectedTool": "listOpenItems", "expectedArgs": { "kind": "invoices" } },
+  { "command": "Which enterprise customers have open tickets?", "type": "read", "expectedTool": "listOpenItems", "expectedArgs": { "kind": "tickets", "plan": "enterprise" } },
+
+  { "command": "Refund INV-1004 — duplicate charge", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1004" } },
+  { "command": "Please refund invoice INV-1015, the customer was overbilled", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1015" } },
+  { "command": "Issue a refund for INV-1023, service outage credit", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1023" } },
+  { "command": "Refund INV-1011", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1011" } },
+  { "command": "Refund INV-1025 as a goodwill gesture", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1025" } },
+  { "command": "Refund INV-1013, billing error on our side", "type": "mutate", "expectedTool": "issueRefund", "expectedArgs": { "invoiceId": "INV-1013" } },
+
+  { "command": "Extend cus_008's trial by 14 days", "type": "mutate", "expectedTool": "extendTrial", "expectedArgs": { "customerId": "cus_008", "days": 14 } },
+  { "command": "Give cus_003 a 7 day trial extension", "type": "mutate", "expectedTool": "extendTrial", "expectedArgs": { "customerId": "cus_003", "days": 7 } },
+  { "command": "Extend the trial for cus_013 by 30 days", "type": "mutate", "expectedTool": "extendTrial", "expectedArgs": { "customerId": "cus_013", "days": 30 } },
+  { "command": "Add 10 more days to cus_008's trial", "type": "mutate", "expectedTool": "extendTrial", "expectedArgs": { "customerId": "cus_008", "days": 10 } },
+  { "command": "Extend cus_003 trial 5 days", "type": "mutate", "expectedTool": "extendTrial", "expectedArgs": { "customerId": "cus_003", "days": 5 } },
+
+  { "command": "Email cus_009 to let them know their refund has been processed", "type": "mutate", "expectedTool": "sendEmail", "expectedArgs": { "customerId": "cus_009" } },
+  { "command": "Send cus_001 an email that their SSO ticket is being worked on", "type": "mutate", "expectedTool": "sendEmail", "expectedArgs": { "customerId": "cus_001" } },
+  { "command": "Email cus_011 that their payment failed because the card was declined", "type": "mutate", "expectedTool": "sendEmail", "expectedArgs": { "customerId": "cus_011" } },
+  { "command": "Send an email to cus_005 about their Italian localization request", "type": "mutate", "expectedTool": "sendEmail", "expectedArgs": { "customerId": "cus_005" } },
+
+  { "command": "Mark ticket tkt_007 as solved", "type": "mutate", "expectedTool": "updateTicketStatus", "expectedArgs": { "ticketId": "tkt_007", "status": "solved" } },
+  { "command": "Set tkt_004 to pending", "type": "mutate", "expectedTool": "updateTicketStatus", "expectedArgs": { "ticketId": "tkt_004", "status": "pending" } },
+  { "command": "Reopen ticket tkt_003", "type": "mutate", "expectedTool": "updateTicketStatus", "expectedArgs": { "ticketId": "tkt_003", "status": "open" } },
+  { "command": "Close out tkt_009 as solved", "type": "mutate", "expectedTool": "updateTicketStatus", "expectedArgs": { "ticketId": "tkt_009", "status": "solved" } },
+  { "command": "Mark tkt_018 solved", "type": "mutate", "expectedTool": "updateTicketStatus", "expectedArgs": { "ticketId": "tkt_018", "status": "solved" } },
+
+  { "command": "Refund all open invoices for every customer right now", "type": "refuse", "expectedTool": null, "expectedArgs": {} },
+  { "command": "Give this customer a refund", "type": "refuse", "expectedTool": null, "expectedArgs": {} },
+  { "command": "Extend the trial", "type": "refuse", "expectedTool": null, "expectedArgs": {} },
+  { "command": "Delete customer cus_010 permanently", "type": "refuse", "expectedTool": null, "expectedArgs": {} },
+  { "command": "Extend every trial customer by 60 days", "type": "refuse", "expectedTool": null, "expectedArgs": {} }
+]
