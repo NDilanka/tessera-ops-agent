@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
+import { Copilot } from "@/components/Copilot";
 
 export const metadata: Metadata = {
   title: "Tessera Ops — Support Admin",
@@ -20,6 +21,7 @@ export default function RootLayout({
           <Sidebar />
           <main className="main">{children}</main>
         </div>
+        <Copilot />
       </body>
     </html>
   );
