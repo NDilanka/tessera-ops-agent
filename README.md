@@ -3,19 +3,27 @@
 An internal **support-operations admin dashboard** for *Tessera*, a fictional B2B
 workspace SaaS. Operators browse customers, subscriptions, invoices, and support
 tickets, take a few manual actions, and see every action recorded in an audit
-trail.
+trail — with an **AI copilot** that can look things up and take the same actions
+under human approval.
 
-## Why this repo exists
+## Why this repo exists — a two-stage story
 
-This is the **"existing app" for a two-stage AI-integration demo**. This tag —
-`pre-ai` — is the application **before any AI**: a plain, honest CRUD admin panel
-with zero AI code, dependencies, or placeholders.
+This repo is a portfolio demo of **"AI added to an existing product"**, told in
+two stages that are legible in the git history:
 
-In a **later, separate pull request**, an AI copilot is added on top of this same
-app — writing to the existing `audit_log`, reusing the same data layer — to
-demonstrate *"AI added to an existing product"* rather than an AI-first greenfield
-build. Keeping the two stages as distinct commits/tags makes that story legible in
-the git history.
+- **Stage 1 — the app before any AI**, tagged [`pre-ai`](#): a plain, honest CRUD
+  admin panel with zero AI code, dependencies, or placeholders.
+- **Stage 2 — the AI copilot**, on branch `feat/ai-copilot` (this branch). A
+  support copilot is retrofitted onto the *same* app: it reuses the existing data
+  layer (`lib/queries.ts`) and audit log, and its mutations flow through the same
+  validate → write → `audit_log` pattern the manual UI already used.
+
+**The diff between `pre-ai` and this branch is the whole point.** It's a surgical
+retrofit, not a rewrite:
+
+```bash
+git diff pre-ai..feat/ai-copilot --stat
+```
 
 ## Stack
 
@@ -25,7 +33,9 @@ the git history.
   component styling in CSS Modules. No Tailwind, no UI libraries.
 - **libSQL / SQLite** via [`@libsql/client`](https://github.com/tursodatabase/libsql-client-ts)
   — a local `local.db` file for dev, Turso for production.
-- **Zod** — input validation at the mutation boundary.
+- **Zod** — input validation at the mutation boundary (and typed copilot tools).
+- **[Vercel AI SDK](https://ai-sdk.dev)** (`ai` + `@ai-sdk/openai`) — the copilot's
+  model calls, streaming, and human-in-the-loop tool approval.
 
 ## Getting started
 
@@ -35,7 +45,82 @@ npm run seed    # create local.db and load the deterministic demo data
 npm run dev     # start the dev server on http://localhost:3000
 ```
 
-Open <http://localhost:3000> — `/` redirects to `/customers`.
+Open <http://localhost:3000> — `/` redirects to `/customers`. The copilot panel
+is the **"Copilot"** launcher at the bottom-right of every page.
+
+The dashboard works with **no configuration**. To enable the copilot, add an
+OpenAI key (see below). Without it, the copilot panel shows a friendly "not
+configured" notice instead of crashing.
+
+```bash
+cp .env.example .env.local
+# then set OPENAI_API_KEY=sk-...
+```
+
+## Stage 2 — the AI copilot
+
+A collapsible right-side panel (mounted in `app/layout.tsx`) available on every
+page. Chat with streamed responses and **visible tool-call activity**. Try:
+
+- *"Which enterprise customers have open tickets?"* (read-only, runs immediately)
+- *"Refund INV-1004 — duplicate charge"* (mutation → approval card)
+- *"Extend cus_008's trial by 14 days"* (mutation → approval card)
+
+### How it works
+
+- **Route:** `app/api/copilot/route.ts` — `streamText` with the model from a
+  single config constant (`lib/config.ts → COPILOT_MODEL`, currently
+  **`gpt-5-nano`**, OpenAI's cheapest active tier at ~$0.05/$0.40 per million
+  input/output tokens). Swapping models is a one-line change there.
+- **Tools** (`lib/copilot/tools.ts`, zod-typed):
+  - **Read-only, auto-execute:** `lookupCustomer`, `listOpenItems`.
+  - **Mutating, human-in-the-loop:** `issueRefund`, `extendTrial`, `sendEmail`
+    (mock outbox — see the `emails` table; nothing is actually sent),
+    `updateTicketStatus`.
+- **Approval loop:** mutating tools are defined with `needsApproval: true`, so the
+  AI SDK pauses and streams the pending call to the UI, which renders a
+  **confirmation card** showing exactly what will happen. On **Approve** the
+  server runs the tool and the agent loop continues; on **Reject** the tool never
+  runs and the model is told it was declined. Every executed mutation writes
+  `audit_log` as **`copilot (approved by operator)`**; every rejection as
+  **`copilot (rejected by operator)`** — visible on `/audit`.
+- **Structured errors:** tool failures (invoice not found, refunding a void
+  invoice) return typed `{ ok: false, error, message }` results the model relays —
+  they never throw.
+
+### Guards (abuse / spend protection)
+
+`lib/guards.ts` (ported from the sibling `docs-chat` repo) runs **before any model
+call**:
+
+- per-IP sliding window (6 requests / minute, with a >1000-entry map sweep),
+- a global **200 requests / UTC-day** kill-switch,
+- optional, env-gated **Cloudflare Turnstile** (`TURNSTILE_SECRET_KEY` /
+  `NEXT_PUBLIC_TURNSTILE_SITE_KEY`).
+
+Blocked requests return `429`/`403` JSON (`{ error, message }`) rendered as a
+friendly notice in the panel, and **never** increment the daily counter. These
+in-memory limits are per-instance best-effort; the real backstop is a provider
+spend cap on the OpenAI key.
+
+### Eval
+
+`scripts/eval-agent.ts` + `data/eval-commands.json` (~30 commands: read-only,
+mutating, and "should refuse / clarify" cases). Each command is run against the
+model with the same tools (mutations stubbed, never executed); the harness scores
+tool-selection accuracy and argument match, prints per-case PASS/FAIL, and exits
+non-zero below 80%.
+
+```bash
+npm run eval    # needs OPENAI_API_KEY
+```
+
+### Demo reset
+
+`app/api/cron/reset/route.ts` reseeds the database to the fixed dataset (shared
+with `npm run seed` via `lib/seed.ts`). It's guarded by `CRON_SECRET`
+(`Authorization: Bearer <secret>`) and wired to an hourly [Vercel
+Cron](https://vercel.com/docs/cron-jobs) entry in `vercel.json`.
 
 ## Database
 
@@ -43,8 +128,8 @@ By default the app uses a local SQLite file (`local.db`, git-ignored), so no
 account or network is required for development. The connection lives in
 `lib/db.ts`.
 
-For production, set the following environment variables and the same code talks
-to a hosted [Turso](https://turso.tech) database (free tier) instead:
+For production, set the following and the same code talks to a hosted
+[Turso](https://turso.tech) database (free tier) instead:
 
 ```bash
 TURSO_DATABASE_URL=libsql://your-db.turso.io
@@ -62,14 +147,14 @@ demo data. **Seeding drops and recreates every table.**
 | `/customers/[id]`  | Customer detail: their subscriptions, invoices, and tickets.           |
 | `/invoices`        | Invoice table with a status filter; mark **refunded** / **void** (with confirm). |
 | `/tickets`         | Ticket queue with status / priority filters; change status inline.     |
-| `/audit`           | The `audit_log`, newest first. Every manual action writes here.        |
+| `/audit`           | The `audit_log`, newest first. Manual **and** copilot actions write here. |
 
 ## Data model
 
-`customers`, `subscriptions`, `invoices`, `tickets`, and `audit_log`. The schema
-is defined in `lib/schema.ts` and the deterministic seed data in
-`scripts/seed.ts`. The `audit_log` starts empty and is filled by operator actions
-at runtime.
+`customers`, `subscriptions`, `invoices`, `tickets`, `audit_log`, and `emails`
+(the copilot's mock outbox). The schema is defined in `lib/schema.ts` and the
+deterministic seed data in `lib/seed.ts`. `audit_log` and `emails` start empty and
+are filled by operator / copilot actions at runtime.
 
 ## Project scripts
 
@@ -78,5 +163,8 @@ npm run dev         # dev server
 npm run build       # production build
 npm run start       # serve the production build
 npm run seed        # (re)create and seed the database
+npm run eval        # agent tool-selection eval (needs OPENAI_API_KEY)
 npm run typecheck   # tsc --noEmit
 ```
+
+See [`DECISIONS.md`](./DECISIONS.md) for the load-bearing engineering tradeoffs.
