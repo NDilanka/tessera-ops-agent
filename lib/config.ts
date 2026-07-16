@@ -19,12 +19,16 @@ export const COPILOT_MODEL = "gpt-5-nano";
 
 /**
  * Free-tier flash-class model for the Gemini eval path (Google AI Studio).
- * `gemini-2.5-flash` is on the AI Studio free tier (~10 RPM at time of writing),
- * which lets the 30-command tool-choice eval run at **$0**. It is reached
- * through the NATIVE `@ai-sdk/google` provider — NOT an OpenAI-compat baseURL —
- * so the tool-choice measurement isn't contaminated by compat-layer quirks.
+ * The `-latest` alias is deliberate: Google refuses retired pinned ids on new
+ * keys (`gemini-2.5-flash` → "no longer available to new users" after the 3.5
+ * rollout), while the alias keeps tracking the current flash generation on the
+ * free tier — which lets the 30-command tool-choice eval run at **$0**. It is
+ * reached through the NATIVE `@ai-sdk/google` provider — NOT an OpenAI-compat
+ * baseURL — so the tool-choice measurement isn't contaminated by compat-layer
+ * quirks. The eval prints the resolved model id, so published numbers stay
+ * labeled with whatever the alias served at measurement time.
  */
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-flash-latest";
 
 // --- Provider ---------------------------------------------------------------
 /**
