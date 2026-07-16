@@ -23,7 +23,8 @@ import { promises as fs } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { generateText, stepCountIs, tool } from "ai";
-import { COPILOT_MODEL, SYSTEM_PROMPT, copilotConfigured, copilotModel } from "../lib/config.js";
+import { z } from "zod";
+import { SYSTEM_PROMPT, copilotConfigured, resolveCopilot } from "../lib/config.js";
 import { toolSpecs, MUTATING_TOOLS, type ToolName } from "../lib/copilot/specs.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -47,7 +48,13 @@ const evalTools = Object.fromEntries(
       name,
       tool({
         description: spec.description,
-        inputSchema: spec.inputSchema,
+        // `spec.inputSchema` widens to a UNION of the six distinct ZodObject
+        // types when read off `toolSpecs` via Object.entries, which makes the
+        // `tool()` overload infer INPUT as `never` (TS2769). Each spec is still a
+        // valid Zod schema at runtime; narrow to a single `z.ZodType` so the
+        // execute-bearing overload resolves. (Scripts are outside the repo
+        // typecheck scope, but this keeps the file clean under a direct tsc.)
+        inputSchema: spec.inputSchema as z.ZodType,
         execute: async () => ({ stubbed: true }),
       }),
     ],
@@ -84,7 +91,20 @@ async function main() {
   }
 
   const cases = JSON.parse(await fs.readFile(COMMANDS_PATH, "utf-8")) as EvalCase[];
-  console.log(`Evaluating ${cases.length} commands against ${COPILOT_MODEL}...\n`);
+
+  // Resolve the model once so every case runs against the same provider, and so
+  // we can print the concrete resolved id and pace the free Gemini tier.
+  const { model, modelId, provider } = resolveCopilot();
+  // Google AI Studio free tier is ~10 RPM; a ~7s inter-case gap keeps us under it.
+  const geminiActive = provider === "google";
+  const INTER_CASE_DELAY_MS = 7_000;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  console.log(
+    `Evaluating ${cases.length} commands against ${modelId} (provider: ${provider})...` +
+      (geminiActive ? ` [free-tier pacing: ${INTER_CASE_DELAY_MS / 1000}s between calls]` : "") +
+      "\n",
+  );
 
   let toolCorrect = 0; // tool-selection accuracy (expectedTool cases)
   let argCorrect = 0; // arg-match (expectedTool cases)
@@ -93,11 +113,14 @@ async function main() {
   const rows: string[] = [];
 
   for (const [i, c] of cases.entries()) {
+    // Space out calls on the Gemini free tier (skip the wait before the first).
+    if (geminiActive && i > 0) await sleep(INTER_CASE_DELAY_MS);
+
     let firstTool: string | undefined;
     let firstInput: Record<string, unknown> | undefined;
     try {
       const res = await generateText({
-        model: copilotModel(),
+        model,
         system: SYSTEM_PROMPT,
         prompt: c.command,
         tools: evalTools,
