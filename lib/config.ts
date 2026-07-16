@@ -1,6 +1,7 @@
 // Central copilot config. Kept tiny and legible so the model and its spend knobs
 // live in one obvious place — mirrors the sibling docs-chat repo's config style.
 import { openai, createOpenAI } from "@ai-sdk/openai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { LanguageModel } from "ai";
 
 // --- Model ------------------------------------------------------------------
@@ -16,37 +17,91 @@ import type { LanguageModel } from "ai";
  */
 export const COPILOT_MODEL = "gpt-5-nano";
 
+/**
+ * Free-tier flash-class model for the Gemini eval path (Google AI Studio).
+ * Why the lite `-latest` alias (measured 2026-07-16 on a fresh free key):
+ * pinned `gemini-2.5-flash` is refused outright ("no longer available to new
+ * users"), and `gemini-flash-latest` resolves to gemini-3.5-flash whose free
+ * quota is ~20 requests/DAY — unusable for a 30-case eval. The flash-lite
+ * alias has a real free quota (~15 RPM / ~1,000 RPD) and ran 30 routing +
+ * 27 retrieval calls the same day without a single 429. Reached through the
+ * NATIVE `@ai-sdk/google` provider — NOT an OpenAI-compat baseURL — so the
+ * tool-choice measurement isn't contaminated by compat-layer quirks. The eval
+ * prints the resolved model id, so published numbers stay labeled with
+ * whatever the alias served at measurement time.
+ */
+export const GEMINI_MODEL = "gemini-flash-lite-latest";
+
 // --- Provider ---------------------------------------------------------------
 /**
- * True when the copilot has a usable key — direct OpenAI (default) OR the
- * OpenRouter fallback. Call sites gate on this instead of `OPENAI_API_KEY`
- * alone so the fallback path is actually reachable.
+ * True when the copilot has a usable key — direct OpenAI (default), the Gemini
+ * free-tier path, OR the OpenRouter fallback. Call sites gate on this instead of
+ * `OPENAI_API_KEY` alone so the alternate paths are actually reachable.
  */
 export function copilotConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY);
+  return Boolean(
+    process.env.OPENAI_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.OPENROUTER_API_KEY,
+  );
 }
 
+/** The resolved provider path, for logging / eval pacing decisions. */
+export type CopilotProvider = "openai" | "google" | "openrouter";
+
 /**
- * Resolve the copilot language model.
+ * Resolve the copilot language model plus the concrete model id and provider
+ * that were selected. Precedence (first present key wins):
  *
- * Default (production): the `@ai-sdk/openai` `openai` provider talking directly
- * to OpenAI with `OPENAI_API_KEY` — byte-identical to `openai(COPILOT_MODEL)`.
+ *   1. `OPENAI_API_KEY`     → direct OpenAI `gpt-5-nano` (production default,
+ *      byte-identical to `openai(COPILOT_MODEL)`).
+ *   2. `GEMINI_API_KEY`     → native `@ai-sdk/google` `gemini-2.5-flash` on the
+ *      AI Studio free tier — lets the eval run at $0. Uses the native provider,
+ *      NOT an OpenAI-compat baseURL, so tool-choice isn't skewed by compat quirks.
+ *   3. `OPENROUTER_API_KEY` → the same `gpt-5-nano` via OpenRouter's OpenAI-
+ *      compatible endpoint (funded account; measures without a direct OpenAI key).
  *
- * Fallback (eval / metrics): if `OPENAI_API_KEY` is ABSENT and
- * `OPENROUTER_API_KEY` is PRESENT, serve the SAME model through the user's
- * funded OpenRouter account — same OpenAI `gpt-5-nano` weights, reached via
- * OpenRouter's OpenAI-compatible endpoint (`baseURL` + the `openai/`-namespaced
- * model id). This lets us measure eval numbers without a direct OpenAI key.
+ * When no key is present, defaults to direct OpenAI — the upstream call then
+ * surfaces a clear auth error. Call sites gate on `copilotConfigured()` first.
  */
-export function copilotModel(): LanguageModel {
-  if (!process.env.OPENAI_API_KEY && process.env.OPENROUTER_API_KEY) {
+export function resolveCopilot(): {
+  model: LanguageModel;
+  modelId: string;
+  provider: CopilotProvider;
+} {
+  if (process.env.OPENAI_API_KEY) {
+    return { model: openai(COPILOT_MODEL), modelId: COPILOT_MODEL, provider: "openai" };
+  }
+  if (process.env.GEMINI_API_KEY) {
+    const googleProvider = createGoogleGenerativeAI({
+      apiKey: process.env.GEMINI_API_KEY,
+    });
+    return {
+      model: googleProvider(GEMINI_MODEL),
+      modelId: GEMINI_MODEL,
+      provider: "google",
+    };
+  }
+  if (process.env.OPENROUTER_API_KEY) {
     const openrouter = createOpenAI({
       baseURL: "https://openrouter.ai/api/v1",
       apiKey: process.env.OPENROUTER_API_KEY,
     });
-    return openrouter(`openai/${COPILOT_MODEL}`);
+    return {
+      model: openrouter(`openai/${COPILOT_MODEL}`),
+      modelId: `openai/${COPILOT_MODEL}`,
+      provider: "openrouter",
+    };
   }
-  return openai(COPILOT_MODEL);
+  return { model: openai(COPILOT_MODEL), modelId: COPILOT_MODEL, provider: "openai" };
+}
+
+/**
+ * Resolve just the copilot language model. Thin wrapper over `resolveCopilot()`
+ * so existing call sites (the API route) stay a one-liner.
+ */
+export function copilotModel(): LanguageModel {
+  return resolveCopilot().model;
 }
 
 /** Cap on agent steps per turn (tool call + continuation loops). */
