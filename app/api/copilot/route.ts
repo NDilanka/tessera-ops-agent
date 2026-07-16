@@ -6,9 +6,8 @@
 // server-side (which writes audit_log as "copilot (approved by operator)"). On
 // rejection the tool never runs, so we detect the freshly-denied call on the
 // follow-up request and log it as "copilot (rejected by operator)" here.
-import { openai } from "@ai-sdk/openai";
 import { streamText, convertToModelMessages, stepCountIs, type UIMessage } from "ai";
-import { COPILOT_MODEL, MAX_STEPS, SYSTEM_PROMPT } from "@/lib/config";
+import { copilotConfigured, copilotModel, MAX_STEPS, SYSTEM_PROMPT } from "@/lib/config";
 import { copilotTools, ACTOR_REJECTED } from "@/lib/copilot/tools";
 import { recordAudit, toolCallAudited } from "@/lib/audit";
 import { runGuards } from "@/lib/guards";
@@ -109,12 +108,12 @@ export async function POST(req: Request) {
 
   // No key yet? Return a friendly notice instead of crashing. (The key doesn't
   // exist in this demo environment; the panel renders `message` as a notice.)
-  if (!process.env.OPENAI_API_KEY) {
+  if (!copilotConfigured()) {
     return Response.json(
       {
         error: "no_api_key",
         message:
-          "The copilot is not configured yet — set OPENAI_API_KEY in .env.local to enable it.",
+          "The copilot is not configured yet — set OPENAI_API_KEY (or OPENROUTER_API_KEY) in .env.local to enable it.",
       },
       { status: 503 },
     );
@@ -133,7 +132,7 @@ export async function POST(req: Request) {
   await logRejections(messages);
 
   const result = streamText({
-    model: openai(COPILOT_MODEL),
+    model: copilotModel(),
     system: SYSTEM_PROMPT,
     messages: await convertToModelMessages(messages),
     tools: copilotTools,
