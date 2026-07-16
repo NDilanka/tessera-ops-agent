@@ -118,8 +118,14 @@ model with the same tools (mutations stubbed, never executed); the harness score
 tool-selection accuracy and argument match, prints per-case PASS/FAIL, and exits
 non-zero below 80%.
 
+**Measured 2026-07-16** (`npm run eval`, `gemini-flash-lite-latest` via
+`@ai-sdk/google`): **overall 30/30 (100%)** — tool-selection 25/25, arg-match
+25/25. The same eval scored **36.7%** before the system-prompt fix landed in
+PR #3 — the copilot proposed mutations in chat instead of emitting the
+approval-gated tool call. The eval caught it; the fix is one prompt line.
+
 ```bash
-npm run eval    # needs OPENAI_API_KEY
+npm run eval    # needs OPENAI_API_KEY, GEMINI_API_KEY, or OPENROUTER_API_KEY
 ```
 
 ### Demo reset
