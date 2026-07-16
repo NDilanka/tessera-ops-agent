@@ -129,3 +129,20 @@ inspectable, and reversible by the daily demo reset.
 real provider and record the returned message id — a change isolated to that one
 tool. I'd also add idempotency (so an approved-but-retried send doesn't double
 email) and template rendering rather than free-form model-written bodies.
+
+---
+
+## 6. Env-gated OpenRouter fallback for the same model
+
+**Decision.** The provider is resolved in one place (`lib/config.ts` →
+`copilotModel()`). By default it talks directly to OpenAI with `OPENAI_API_KEY`
+(byte-identical to before). If `OPENAI_API_KEY` is absent **and**
+`OPENROUTER_API_KEY` is present, it constructs an OpenAI-compatible provider at
+`baseURL https://openrouter.ai/api/v1` and requests the same model under
+OpenRouter's namespace (`openai/gpt-5-nano`). Call sites gate on
+`copilotConfigured()` (either key) instead of `OPENAI_API_KEY` alone.
+
+**Why.** Eval metrics may be measured via OpenRouter serving the same
+`gpt-5-nano` model — this lets the eval run against a funded OpenRouter account
+without a direct OpenAI key. The **production default remains direct OpenAI**;
+the fallback only engages when the OpenAI key is missing.

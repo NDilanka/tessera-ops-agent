@@ -23,8 +23,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { generateText, stepCountIs, tool } from "ai";
-import { openai } from "@ai-sdk/openai";
-import { COPILOT_MODEL, SYSTEM_PROMPT } from "../lib/config.js";
+import { COPILOT_MODEL, SYSTEM_PROMPT, copilotConfigured, copilotModel } from "../lib/config.js";
 import { toolSpecs, MUTATING_TOOLS, type ToolName } from "../lib/copilot/specs.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -75,11 +74,12 @@ function fail(message: string): never {
 }
 
 async function main() {
-  if (!process.env.OPENAI_API_KEY) {
+  if (!copilotConfigured()) {
     fail(
-      "OPENAI_API_KEY is not set. The agent eval calls the model to check tool\n" +
+      "No model key is set. The agent eval calls the model to check tool\n" +
         "selection — copy .env.example to .env.local and add your OpenAI key\n" +
-        "(https://platform.openai.com/api-keys), then run `npm run eval` again.",
+        "(https://platform.openai.com/api-keys), or set OPENROUTER_API_KEY to\n" +
+        "serve the same gpt-5-nano via OpenRouter, then run `npm run eval` again.",
     );
   }
 
@@ -97,7 +97,7 @@ async function main() {
     let firstInput: Record<string, unknown> | undefined;
     try {
       const res = await generateText({
-        model: openai(COPILOT_MODEL),
+        model: copilotModel(),
         system: SYSTEM_PROMPT,
         prompt: c.command,
         tools: evalTools,
