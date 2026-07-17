@@ -60,6 +60,8 @@ export type CopilotProvider = "openai" | "google" | "openrouter";
  *      NOT an OpenAI-compat baseURL, so tool-choice isn't skewed by compat quirks.
  *   3. `OPENROUTER_API_KEY` → the same `gpt-5-nano` via OpenRouter's OpenAI-
  *      compatible endpoint (funded account; measures without a direct OpenAI key).
+ *      The served model id defaults to `openai/gpt-5-nano` and is overridable
+ *      with `OPENROUTER_MODEL` — no code change needed to point at another id.
  *
  * When no key is present, defaults to direct OpenAI — the upstream call then
  * surfaces a clear auth error. Call sites gate on `copilotConfigured()` first.
@@ -87,9 +89,12 @@ export function resolveCopilot(): {
       baseURL: "https://openrouter.ai/api/v1",
       apiKey: process.env.OPENROUTER_API_KEY,
     });
+    // Default to the same model the direct-OpenAI path runs; override with
+    // OPENROUTER_MODEL to point at any OpenRouter model id without a code change.
+    const openrouterModelId = process.env.OPENROUTER_MODEL || `openai/${COPILOT_MODEL}`;
     return {
-      model: openrouter(`openai/${COPILOT_MODEL}`),
-      modelId: `openai/${COPILOT_MODEL}`,
+      model: openrouter(openrouterModelId),
+      modelId: openrouterModelId,
       provider: "openrouter",
     };
   }
