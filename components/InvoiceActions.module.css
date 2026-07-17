@@ -30,7 +30,8 @@
   box-shadow: 0 0 0 4px var(--focus-ring);
 }
 .triggerDanger {
-  color: var(--system-red);
+  /* Mix toward --label so 13px red text clears WCAG AA in both schemes. */
+  color: color-mix(in srgb, var(--system-red) 60%, var(--label));
 }
 
 /* --- Centered alert-style glass sheet --------------------------------------- */
@@ -55,7 +56,6 @@
   /* Liquid Glass — alert surface (rendered more opaque for legibility). */
   background: rgb(var(--glass-surface) / 0.8);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 0.5px solid var(--glass-border);
   box-shadow: inset 0 0.5px 0 var(--glass-specular), var(--glass-shadow);
   color: var(--label);
@@ -69,7 +69,6 @@
 :global(.reduce-transparency) .dialog {
   background: var(--bg-2);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 @media (prefers-contrast: more) {
   .dialog {

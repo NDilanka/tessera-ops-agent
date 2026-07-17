@@ -206,7 +206,8 @@ h3 {
   align-items: center;
 }
 .errText {
-  color: var(--system-red);
+  /* Mix toward --label so 13px red text clears WCAG AA in both schemes. */
+  color: color-mix(in srgb, var(--system-red) 60%, var(--label));
   font: var(--weight-regular) var(--text-footnote) / var(--leading-footnote)
     var(--font-system);
 }

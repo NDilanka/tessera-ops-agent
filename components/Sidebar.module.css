@@ -14,7 +14,6 @@
   /* Liquid Glass — regular variant (chrome only). */
   background: rgb(var(--glass-surface) / var(--glass-opacity));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border-right: 0.5px solid var(--glass-border);
   box-shadow: inset -0.5px 0 0 var(--glass-specular);
   color: var(--label);
@@ -27,7 +26,6 @@
 :global(.reduce-transparency) .sidebar {
   background: var(--bg-2);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 @media (prefers-contrast: more) {
   .sidebar {
