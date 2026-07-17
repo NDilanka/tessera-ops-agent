@@ -142,6 +142,11 @@ non-zero below 80%.
 PR #3 — the copilot proposed mutations in chat instead of emitting the
 approval-gated tool call. The eval caught it; the fix is one prompt line.
 
+**Measured 2026-07-17** (`openai/gpt-5-nano` via OpenRouter): **overall 30/30
+(100%)** — tool-selection 25/25, arg-match 25/25, all 5 refuse/clarify cases
+held. Two different model families, same score, zero code changes between runs —
+the provider really is just an env var.
+
 ```bash
 npm run eval    # needs OPENAI_API_KEY, GEMINI_API_KEY, or OPENROUTER_API_KEY
 ```
