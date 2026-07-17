@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./ios26.css";
 import "./globals.css";
 import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/Copilot";
