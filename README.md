@@ -48,14 +48,32 @@ npm run dev     # start the dev server on http://localhost:3000
 Open <http://localhost:3000> — `/` redirects to `/customers`. The copilot panel
 is the **"Copilot"** launcher at the bottom-right of every page.
 
-The dashboard works with **no configuration**. To enable the copilot, add an
-OpenAI key (see below). Without it, the copilot panel shows a friendly "not
-configured" notice instead of crashing.
+The dashboard works with **no configuration**. To enable the copilot, add any
+one of the supported provider keys (see below). Without one, the copilot panel
+shows a friendly "not configured" notice instead of crashing.
 
 ```bash
 cp .env.example .env.local
-# then set OPENAI_API_KEY=sk-...
+# then set OPENAI_API_KEY=sk-...   (or GEMINI_API_KEY, or OPENROUTER_API_KEY)
 ```
+
+### Copilot provider keys
+
+The copilot resolves its model from the first key present, in this order
+(`lib/config.ts → resolveCopilot`):
+
+| Env var              | Provider path                                   | Model served                                        |
+| -------------------- | ----------------------------------------------- | --------------------------------------------------- |
+| `OPENAI_API_KEY`     | Direct OpenAI (`@ai-sdk/openai`)                | `gpt-5-nano`                                         |
+| `GEMINI_API_KEY`     | Native Google (`@ai-sdk/google`), free tier     | `gemini-flash-lite-latest`                           |
+| `OPENROUTER_API_KEY` | OpenRouter, OpenAI-compatible endpoint          | `openai/gpt-5-nano` (override with `OPENROUTER_MODEL`) |
+
+The **OpenRouter path** runs the same `gpt-5-nano` route against a single
+OpenRouter balance instead of requiring a direct OpenAI key. Set
+`OPENROUTER_API_KEY` (and, if desired, `OPENROUTER_MODEL` to serve a different
+OpenRouter model id — default `openai/gpt-5-nano`). Existing behavior is
+unchanged: when `OPENAI_API_KEY` or `GEMINI_API_KEY` is present it wins per the
+order above.
 
 ## Stage 2 — the AI copilot
 
