@@ -12,6 +12,7 @@ import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithApprovalResponses,
 } from "ai";
+import { Sparkles, X, ArrowUp, Bot, Check, Ban, TriangleAlert } from "lucide-react";
 import styles from "./Copilot.module.css";
 
 const SUGGESTIONS = [
@@ -94,6 +95,17 @@ export function Copilot() {
   });
 
   const busy = status === "submitted" || status === "streaming";
+
+  // App-wide accessibility wiring (this panel mounts on every route): make every
+  // glass surface opaque when the OS asks to reduce transparency. See USAGE.md.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const apply = () =>
+      document.documentElement.classList.toggle("reduce-transparency", mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -197,22 +209,25 @@ export function Copilot() {
           onClick={() => setOpen(true)}
           aria-label="Open copilot"
         >
-          <span className={styles.launcherMark}>AI</span>
+          <Sparkles size={18} strokeWidth={1.8} className={styles.launcherMark} />
           Copilot
         </button>
       )}
 
       <aside className={open ? `${styles.panel} ${styles.panelOpen}` : styles.panel}>
+        <div className={styles.grabber} aria-hidden="true" />
         <header className={styles.header}>
           <div className={styles.title}>
-            <span className={styles.mark}>AI</span>
+            <span className={styles.mark}>
+              <Bot size={18} strokeWidth={1.8} />
+            </span>
             <div>
               <strong>Support Copilot</strong>
               <span className={styles.subtitle}>Acts only through approved tools</span>
             </div>
           </div>
           <button className={styles.iconBtn} onClick={() => setOpen(false)} aria-label="Collapse">
-            ×
+            <X size={20} strokeWidth={2} />
           </button>
         </header>
 
@@ -254,7 +269,15 @@ export function Copilot() {
             </div>
           ))}
 
-          {busy && <div className={styles.thinking}>Working…</div>}
+          {busy && (
+            <div className={styles.assistantMsg}>
+              <div className={styles.typing} role="status" aria-label="Copilot is working">
+                <span />
+                <span />
+                <span />
+              </div>
+            </div>
+          )}
         </div>
 
         {notice && (
@@ -293,8 +316,9 @@ export function Copilot() {
             className={styles.send}
             type="submit"
             disabled={busy || pendingApproval || !text.trim()}
+            aria-label="Send message"
           >
-            Send
+            <ArrowUp size={20} strokeWidth={2.4} />
           </button>
         </form>
       </aside>
@@ -335,20 +359,20 @@ function ToolActivity({
   }
 
   if (part.state === "output-denied") {
-    return <div className={styles.toolChipDenied}>✕ {toolLabel(name)} — rejected</div>;
+    return <div className={styles.toolChipDenied}><Ban size={13} strokeWidth={2} />{toolLabel(name)} — rejected</div>;
   }
 
   if (part.state === "output-error") {
-    return <div className={styles.toolChipDenied}>! {toolLabel(name)} — {part.errorText ?? "error"}</div>;
+    return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)} — {part.errorText ?? "error"}</div>;
   }
 
   if (part.state === "output-available") {
     const out = part.output as { ok?: boolean; error?: string; message?: string } | undefined;
     if (out && out.ok === false) {
-      return <div className={styles.toolChipDenied}>! {toolLabel(name)} — {out.message ?? out.error}</div>;
+      return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)} — {out.message ?? out.error}</div>;
     }
     if (isMutation) {
-      return <div className={styles.toolChipDone}>✓ {toolLabel(name)} — done</div>;
+      return <div className={styles.toolChipDone}><Check size={13} strokeWidth={2.4} />{toolLabel(name)} — done</div>;
     }
     return <div className={styles.toolChip}><span className={styles.dot} />{toolLabel(name)}</div>;
   }
