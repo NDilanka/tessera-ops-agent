@@ -1,77 +1,167 @@
+/* iPadOS-style glass sidebar built on the ios26.css tokens. Chrome layer:
+   Liquid Glass (regular variant, rendered a touch more opaque for a large
+   sidebar surface, per HIG). Active row uses a tint fill + tint label/icon.
+   On narrow viewports it collapses into a horizontal top glass bar. */
+
 .sidebar {
   display: flex;
   flex-direction: column;
-  background: var(--sidebar-bg);
-  color: var(--sidebar-fg);
-  padding: 20px 14px;
+  padding: var(--space-5) var(--space-3);
   position: sticky;
   top: 0;
   height: 100dvh;
+
+  /* Liquid Glass — regular variant (chrome only). */
+  background: rgb(var(--glass-surface) / var(--glass-opacity));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border-right: 0.5px solid var(--glass-border);
+  box-shadow: inset -0.5px 0 0 var(--glass-specular);
+  color: var(--label);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar {
+    background: var(--bg-2);
+  }
+}
+:global(.reduce-transparency) .sidebar {
+  background: var(--bg-2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+@media (prefers-contrast: more) {
+  .sidebar {
+    border-right-width: 1px;
+  }
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 4px 8px 18px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  border-bottom: 0.5px solid var(--separator);
 }
 .mark {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font-weight: 700;
-  font-size: 16px;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--tint-contrast);
+  font-weight: var(--weight-bold);
+  font-size: 17px;
 }
 .brandText {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  min-width: 0;
 }
 .brandText strong {
-  color: #fff;
-  font-size: 14px;
+  color: var(--label);
+  font-size: var(--text-subhead);
+  font-weight: var(--weight-semibold);
 }
 .brandText span {
-  font-size: 11px;
-  color: var(--sidebar-fg);
+  font-size: var(--text-caption1);
+  color: var(--label-2);
 }
 
 .nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 .link {
-  display: block;
-  padding: 9px 11px;
-  border-radius: 8px;
-  color: var(--sidebar-fg);
-  font-size: 13px;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--hit);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--label);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--track-body);
   text-decoration: none;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition: background var(--dur-fast) var(--spring),
+    color var(--dur-fast) var(--spring);
+}
+.icon {
+  flex: none;
+  color: var(--label-2);
+  transition: color var(--dur-fast) var(--spring);
 }
 .link:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #e8edf5;
+  background: var(--fill-3);
   text-decoration: none;
 }
 .active {
-  background: rgba(99, 102, 241, 0.18);
-  color: var(--sidebar-fg-active);
+  background: color-mix(in srgb, var(--tint) 15%, transparent);
+  color: var(--tint);
+  font-weight: var(--weight-semibold);
+}
+.active .icon {
+  color: var(--tint);
 }
 
 .footer {
   margin-top: auto;
-  padding: 12px 10px 2px;
-  font-size: 11px;
-  color: rgba(154, 167, 189, 0.7);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--text-caption1);
+  color: var(--label-3);
+  border-top: 0.5px solid var(--separator);
+}
+
+/* --- Narrow viewports: horizontal top glass bar ----------------------------- */
+@media (max-width: 768px) {
+  .sidebar {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    height: auto;
+    padding: var(--space-2) var(--space-3);
+    border-right: none;
+    border-bottom: 0.5px solid var(--glass-border);
+    box-shadow: inset 0 -0.5px 0 var(--glass-specular);
+    z-index: 40;
+  }
+  .brand {
+    margin: 0;
+    padding: 0 var(--space-2) 0 0;
+    border-bottom: none;
+    flex: none;
+  }
+  .brandText {
+    display: none;
+  }
+  .nav {
+    flex-direction: row;
+    margin-top: 0;
+    gap: 2px;
+    overflow-x: auto;
+    flex: 1 1 auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .link {
+    padding: 0 var(--space-3);
+    white-space: nowrap;
+  }
+  .link span {
+    display: none;
+  }
+  .link.active span {
+    display: inline;
+  }
+  .footer {
+    display: none;
+  }
 }

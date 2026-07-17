@@ -1,4 +1,3 @@
-import styles from "./Badge.module.css";
 import type {
   Plan,
   CustomerStatus,
@@ -10,6 +9,17 @@ import type {
 
 type Tone = "green" | "blue" | "gray" | "amber" | "red" | "purple";
 
+// Map the app's semantic tones onto the ios26.css system badge palette
+// (`.badge` + `.badge-*`). `amber` → the system orange tone.
+const TONE_CLASS: Record<Tone, string> = {
+  green: "badge-green",
+  blue: "badge-blue",
+  gray: "badge-gray",
+  amber: "badge-orange",
+  red: "badge-red",
+  purple: "badge-purple",
+};
+
 export function Badge({
   tone,
   children,
@@ -17,7 +27,11 @@ export function Badge({
   tone: Tone;
   children: React.ReactNode;
 }) {
-  return <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
+  return (
+    <span className={`badge ${TONE_CLASS[tone]}`} style={{ textTransform: "capitalize" }}>
+      {children}
+    </span>
+  );
 }
 
 const PLAN_TONE: Record<Plan, Tone> = {

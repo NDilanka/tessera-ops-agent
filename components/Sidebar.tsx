@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Users, FileText, Ticket, ScrollText } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import styles from "./Sidebar.module.css";
 
-const NAV = [
-  { href: "/customers", label: "Customers" },
-  { href: "/invoices", label: "Invoices" },
-  { href: "/tickets", label: "Tickets" },
-  { href: "/audit", label: "Audit log" },
+const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/customers", label: "Customers", icon: Users },
+  { href: "/invoices", label: "Invoices", icon: FileText },
+  { href: "/tickets", label: "Tickets", icon: Ticket },
+  { href: "/audit", label: "Audit log", icon: ScrollText },
 ];
 
 export function Sidebar() {
@@ -28,13 +30,16 @@ export function Sidebar() {
         {NAV.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(item.href + "/");
+          const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
               className={active ? `${styles.link} ${styles.active}` : styles.link}
+              aria-current={active ? "page" : undefined}
             >
-              {item.label}
+              <Icon size={19} strokeWidth={1.8} className={styles.icon} />
+              <span>{item.label}</span>
             </Link>
           );
         })}
