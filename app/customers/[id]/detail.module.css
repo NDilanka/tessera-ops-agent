@@ -7,6 +7,11 @@
   font: var(--weight-regular) var(--text-subhead) / var(--leading-subhead)
     var(--font-system);
 }
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 
 .profile {
   display: flex;

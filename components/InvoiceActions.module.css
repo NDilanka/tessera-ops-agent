@@ -13,7 +13,8 @@
   border: none;
   border-radius: var(--radius-capsule);
   background: var(--fill-3);
-  color: var(--tint);
+  /* Mix toward --label: raw tint as text is marginal in light and fails dark. */
+  color: color-mix(in srgb, var(--tint) 70%, var(--label));
   font: var(--weight-semibold) var(--text-footnote) / 1 var(--font-system);
   letter-spacing: var(--track-footnote);
   cursor: pointer;

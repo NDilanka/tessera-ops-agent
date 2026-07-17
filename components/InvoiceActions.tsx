@@ -67,12 +67,16 @@ export function InvoiceActions({
       {pending && (
         <div
           className={styles.overlay}
-          role="dialog"
-          aria-modal="true"
           onClick={() => !isRunning && setPending(null)}
         >
-          <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.title}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="invoice-action-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="invoice-action-title" className={styles.title}>
               Mark {invoiceId} as {pending.label}?
             </h3>
             <p className={styles.body}>
@@ -89,11 +93,7 @@ export function InvoiceActions({
                 Cancel
               </button>
               <button
-                className={
-                  pending.action === "void"
-                    ? "btn btn-filled btn-destructive"
-                    : "btn btn-filled"
-                }
+                className="btn btn-filled btn-destructive"
                 onClick={confirm}
                 disabled={isRunning}
               >

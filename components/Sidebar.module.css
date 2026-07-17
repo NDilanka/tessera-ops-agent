@@ -101,7 +101,8 @@
 }
 .active {
   background: color-mix(in srgb, var(--tint) 15%, transparent);
-  color: var(--tint);
+  /* Mix toward --label: raw tint as text is marginal in light and fails dark. */
+  color: color-mix(in srgb, var(--tint) 70%, var(--label));
   font-weight: var(--weight-semibold);
 }
 .active .icon {
@@ -114,6 +115,13 @@
   font-size: var(--text-caption1);
   color: var(--label-3);
   border-top: 0.5px solid var(--separator);
+}
+
+/* Dark mode: darken the white-glyph tint mark (indigo lightens in dark). */
+@media (prefers-color-scheme: dark) {
+  .mark {
+    background: color-mix(in srgb, var(--tint) 80%, black);
+  }
 }
 
 /* --- Narrow viewports: horizontal top glass bar ----------------------------- */

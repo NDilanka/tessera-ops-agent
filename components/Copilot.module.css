@@ -179,7 +179,8 @@
   border: none;
   border-radius: var(--radius-control);
   background: var(--fill-3);
-  color: var(--tint);
+  /* Mix toward --label: raw tint as text is marginal in light and fails dark. */
+  color: color-mix(in srgb, var(--tint) 70%, var(--label));
   font: var(--weight-medium) var(--text-subhead) / var(--leading-subhead)
     var(--font-system);
   letter-spacing: var(--track-subhead);
@@ -451,4 +452,18 @@
   opacity: 0.4;
   cursor: default;
   pointer-events: none;
+}
+
+/* --- Dark mode: darken white-on-tint filled surfaces ------------------------ */
+/* systemIndigo lightens to rgb(109,124,255) in dark, dropping white text to
+   ~3.5:1. Darken the tint fill (keep white content) so these clear WCAG AA.
+   Scoped here because these are hashed CSS-module classes (unreachable from
+   globals.css). */
+@media (prefers-color-scheme: dark) {
+  .launcher,
+  .userMsg .bubble,
+  .send,
+  .approve {
+    background: color-mix(in srgb, var(--tint) 80%, black);
+  }
 }

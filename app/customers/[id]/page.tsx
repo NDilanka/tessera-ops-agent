@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import {
   getCustomerById,
   getSubscriptionsByCustomer,
@@ -37,7 +38,10 @@ export default async function CustomerDetailPage({
   return (
     <>
       <div className={styles.back}>
-        <Link href="/customers">← Back to customers</Link>
+        <Link href="/customers">
+          <ArrowLeft size={16} strokeWidth={1.8} />
+          Back to customers
+        </Link>
       </div>
 
       <header className={styles.profile}>

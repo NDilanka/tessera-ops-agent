@@ -68,7 +68,8 @@ export function SubscriptionStatusBadge({
 const INVOICE_STATUS_TONE: Record<InvoiceStatus, Tone> = {
   paid: "green",
   open: "blue",
-  refunded: "amber",
+  // Purple avoids the orange collision with the "trial" status; void stays gray.
+  refunded: "purple",
   void: "gray",
 };
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
