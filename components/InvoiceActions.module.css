@@ -1,37 +1,125 @@
+/* Per-row invoice actions + confirm alert, built on ios26.css tokens.
+   Trigger buttons are compact table-inline affordances (kept below the full
+   44px pill height so table rows stay dense); the confirm dialog is a centered
+   iOS alert-style glass sheet. */
+
+/* --- Compact inline trigger buttons ---------------------------------------- */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--tint);
+  font: var(--weight-semibold) var(--text-footnote) / 1 var(--font-system);
+  letter-spacing: var(--track-footnote);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--spring),
+    filter var(--dur-fast) var(--spring);
+}
+.trigger:active {
+  transform: scale(0.97);
+  filter: brightness(1.08);
+}
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+.triggerDanger {
+  color: var(--system-red);
+}
+
+/* --- Centered alert-style glass sheet --------------------------------------- */
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 50;
-  background: rgba(15, 23, 42, 0.45);
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.4);
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: var(--space-5);
+  animation: overlayIn var(--dur) ease-out;
 }
 
 .dialog {
   width: 100%;
-  max-width: 420px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
-  padding: 20px 22px;
+  max-width: 340px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-card);
+  text-align: center;
+
+  /* Liquid Glass — alert surface (rendered more opaque for legibility). */
+  background: rgb(var(--glass-surface) / 0.8);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 0.5px solid var(--glass-border);
+  box-shadow: inset 0 0.5px 0 var(--glass-specular), var(--glass-shadow);
+  color: var(--label);
+  animation: dialogIn var(--dur) var(--spring-bounce);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dialog {
+    background: var(--bg-2);
+  }
+}
+:global(.reduce-transparency) .dialog {
+  background: var(--bg-2);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+@media (prefers-contrast: more) {
+  .dialog {
+    border-width: 1px;
+  }
 }
 
 .title {
-  font-size: 16px;
-  font-weight: 650;
-  margin-bottom: 8px;
+  font: var(--weight-semibold) var(--text-headline) / var(--leading-headline)
+    var(--font-system);
+  letter-spacing: var(--track-headline);
+  margin: 0 0 var(--space-2);
 }
 .body {
-  margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0 0 var(--space-5);
+  color: var(--label-2);
+  font: var(--weight-regular) var(--text-footnote) / var(--leading-footnote)
+    var(--font-system);
+  letter-spacing: var(--track-footnote);
 }
 .actions {
   display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 16px;
+  gap: var(--space-2);
+}
+.actions > * {
+  flex: 1 1 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .dialog {
+    animation: overlayIn var(--dur-fast) ease-out;
+  }
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

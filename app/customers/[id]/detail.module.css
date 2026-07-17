@@ -1,62 +1,74 @@
+/* Customer detail layout, rebuilt on ios26.css tokens. Large Title profile
+   header, grouped-inset meta card, and section titles that match the grouped
+   table styling on the list pages. */
+
 .back {
-  margin-bottom: 14px;
-  font-size: 13px;
+  margin-bottom: var(--space-3);
+  font: var(--weight-regular) var(--text-subhead) / var(--leading-subhead)
+    var(--font-system);
 }
 
 .profile {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
 }
 .profile h1 {
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font: var(--weight-bold) var(--text-large-title) / var(--leading-large-title)
+    var(--font-system);
+  letter-spacing: var(--track-large-title);
 }
 .profile p {
-  margin: 5px 0 0;
-  font-size: 13px;
+  margin: var(--space-1) 0 0;
+  color: var(--label-2);
+  font: var(--weight-regular) var(--text-subhead) / var(--leading-subhead)
+    var(--font-system);
+  letter-spacing: var(--track-subhead);
 }
 .badges {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 
+/* --- Grouped-inset meta card ------------------------------------------------ */
 .meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1px;
-  margin: 0 0 30px;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.5px;
+  margin: 0 0 var(--space-7);
+  background: var(--separator);
+  border-radius: var(--radius-card);
   overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 .meta > div {
-  background: var(--surface);
-  padding: 14px 16px;
+  background: var(--bg-grouped-2);
+  padding: var(--space-4);
 }
 .meta dt {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 5px;
+  font: var(--weight-semibold) var(--text-footnote) / var(--leading-footnote)
+    var(--font-system);
+  letter-spacing: var(--track-footnote);
+  color: var(--label-2);
+  margin-bottom: var(--space-1);
 }
 .meta dd {
   margin: 0;
-  font-size: 13.5px;
-  color: var(--text);
+  font: var(--weight-regular) var(--text-body) / var(--leading-body)
+    var(--font-system);
+  letter-spacing: var(--track-body);
+  color: var(--label);
 }
 
 .section {
-  margin-bottom: 28px;
+  margin-bottom: var(--space-6);
 }
 .sectionTitle {
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 10px;
+  font: var(--weight-semibold) var(--text-title3) / var(--leading-title3)
+    var(--font-system);
+  letter-spacing: var(--track-title3);
+  margin-bottom: var(--space-3);
 }

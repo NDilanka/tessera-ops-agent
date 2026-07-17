@@ -49,7 +49,7 @@ export function InvoiceActions({
     <div className="actionRow">
       {canRefund && (
         <button
-          className="btn"
+          className={styles.trigger}
           onClick={() => setPending({ action: "refund", label: "refunded" })}
         >
           Refund
@@ -57,7 +57,7 @@ export function InvoiceActions({
       )}
       {canVoid && (
         <button
-          className="btn btnDanger"
+          className={`${styles.trigger} ${styles.triggerDanger}`}
           onClick={() => setPending({ action: "void", label: "void" })}
         >
           Void
@@ -82,7 +82,7 @@ export function InvoiceActions({
             {error && <p className="errText">{error}</p>}
             <div className={styles.actions}>
               <button
-                className="btn"
+                className="btn btn-glass"
                 onClick={() => setPending(null)}
                 disabled={isRunning}
               >
@@ -90,7 +90,9 @@ export function InvoiceActions({
               </button>
               <button
                 className={
-                  pending.action === "void" ? "btn btnDanger" : "btn btnPrimary"
+                  pending.action === "void"
+                    ? "btn btn-filled btn-destructive"
+                    : "btn btn-filled"
                 }
                 onClick={confirm}
                 disabled={isRunning}
