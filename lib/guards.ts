@@ -40,7 +40,7 @@ const COOLING_DOWN: GuardVerdict = {
   ok: false,
   status: 429,
   error: "cooling_down",
-  message: "The copilot is cooling down — try again in a minute.",
+  message: "The copilot is cooling down. Try again in a minute.",
 };
 
 /**

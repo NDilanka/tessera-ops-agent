@@ -98,7 +98,7 @@ export default async function CustomerDetailPage({
                   <td className="num">{formatMoney(s.mrr, "USD")}</td>
                   <td className="muted">{formatDate(s.renewsAt)}</td>
                   <td className="muted">
-                    {s.trialEndsAt ? formatDate(s.trialEndsAt) : "—"}
+                    {s.trialEndsAt ? formatDate(s.trialEndsAt) : <span className="tertiary">None</span>}
                   </td>
                 </tr>
               ))}

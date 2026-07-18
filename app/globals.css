@@ -5,11 +5,6 @@
    Light + dark come for free: every value below traces to a token that swaps
    under prefers-color-scheme. Component-local styling lives in CSS modules. */
 
-/* --- App accent (the one override the system asks each app to set) ---------- */
-:root {
-  --tint: var(--system-indigo);
-}
-
 * {
   box-sizing: border-box;
 }
@@ -187,6 +182,10 @@ h3 {
 }
 .muted {
   color: var(--label-2);
+}
+
+.tertiary {
+  color: var(--label-3);
 }
 
 /* --- Empty state ------------------------------------------------------------ */

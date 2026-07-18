@@ -88,7 +88,7 @@ const tickets: Ticket[] = [
   { id: "tkt_006", customerId: "cus_007", subject: "Custom domain SSL certificate pending",       status: "open",    priority: "normal", createdAt: "2026-07-05T04:30:00Z" },
   { id: "tkt_007", customerId: "cus_008", subject: "Trial extension request",                     status: "open",    priority: "normal", createdAt: "2026-07-03T07:45:00Z" },
   { id: "tkt_008", customerId: "cus_010", subject: "Bulk user import fails at row 2,000",         status: "pending", priority: "high",   createdAt: "2026-07-02T17:55:00Z" },
-  { id: "tkt_009", customerId: "cus_011", subject: "Payment failed — card declined",              status: "open",    priority: "urgent", createdAt: "2026-07-02T02:18:00Z" },
+  { id: "tkt_009", customerId: "cus_011", subject: "Payment failed: card declined",              status: "open",    priority: "urgent", createdAt: "2026-07-02T02:18:00Z" },
   { id: "tkt_010", customerId: "cus_002", subject: "Dark mode toggle not persisting",             status: "solved",  priority: "low",    createdAt: "2026-06-24T19:02:00Z" },
   { id: "tkt_011", customerId: "cus_004", subject: "Webhook signature verification docs unclear", status: "solved",  priority: "normal", createdAt: "2026-06-21T10:40:00Z" },
   { id: "tkt_012", customerId: "cus_012", subject: "Cannot change account owner",                 status: "pending", priority: "normal", createdAt: "2026-07-04T12:15:00Z" },

@@ -454,11 +454,12 @@
   pointer-events: none;
 }
 
-/* --- Dark mode: darken white-on-tint filled surfaces ------------------------ */
-/* systemIndigo lightens to rgb(109,124,255) in dark, dropping white text to
-   ~3.5:1. Darken the tint fill (keep white content) so these clear WCAG AA.
-   Scoped here because these are hashed CSS-module classes (unreachable from
-   globals.css). */
+/* --- Dark mode: deepen filled tint surfaces -------------------------------- */
+/* In dark mode the petrol --tint is a light teal; deepen these filled chrome
+   surfaces slightly so they read as solid affordances against the dark panel.
+   Content stays on --tint-contrast (near-black), which clears WCAG AA on both
+   the base and deepened tint. Scoped here because these are hashed CSS-module
+   classes (unreachable from globals.css). */
 @media (prefers-color-scheme: dark) {
   .launcher,
   .userMsg .bubble,

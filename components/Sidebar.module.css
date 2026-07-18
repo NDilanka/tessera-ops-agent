@@ -117,7 +117,7 @@
   border-top: 0.5px solid var(--separator);
 }
 
-/* Dark mode: darken the white-glyph tint mark (indigo lightens in dark). */
+/* Dark mode: deepen the tint mark (the petrol accent lightens in dark). */
 @media (prefers-color-scheme: dark) {
   .mark {
     background: color-mix(in srgb, var(--tint) 80%, black);

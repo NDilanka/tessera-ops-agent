@@ -113,7 +113,7 @@ export async function POST(req: Request) {
       {
         error: "no_api_key",
         message:
-          "The copilot is not configured yet — set OPENAI_API_KEY (or OPENROUTER_API_KEY) in .env.local to enable it.",
+          "The copilot is not configured yet. Set OPENAI_API_KEY (or OPENROUTER_API_KEY) in .env.local to enable it.",
       },
       { status: 503 },
     );

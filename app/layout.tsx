@@ -5,7 +5,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { Copilot } from "@/components/Copilot";
 
 export const metadata: Metadata = {
-  title: "Tessera Ops — Support Admin",
+  title: "Tessera Ops · Support Admin",
   description:
     "Internal support-operations admin dashboard for Tessera: customers, subscriptions, invoices, tickets, and an audit trail.",
 };

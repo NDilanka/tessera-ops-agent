@@ -17,7 +17,7 @@ import styles from "./Copilot.module.css";
 
 const SUGGESTIONS = [
   "Which enterprise customers have open tickets?",
-  "Refund INV-1004 — duplicate charge",
+  "Refund INV-1004 (duplicate charge)",
   "Extend cus_008's trial by 14 days",
   "Look up Fjordly",
 ];
@@ -234,7 +234,7 @@ export function Copilot() {
         <div className={styles.messages} ref={scrollRef}>
           {messages.length === 0 && (
             <div className={styles.intro}>
-              <p>Ask about customers, invoices, or tickets — or request an action. Mutations need your approval before they run.</p>
+              <p>Ask about customers, invoices, or tickets, or request an action. Mutations need your approval before they run.</p>
               <div className={styles.suggestions}>
                 {SUGGESTIONS.map((s) => (
                   <button key={s} className={styles.suggestion} onClick={() => submit(s)}>
@@ -355,24 +355,24 @@ function ToolActivity({
   }
 
   if (part.state === "approval-responded") {
-    return <div className={styles.toolChip}><span className={styles.dot} />{toolLabel(name)} — submitting…</div>;
+    return <div className={styles.toolChip}><span className={styles.dot} />{toolLabel(name)}: submitting…</div>;
   }
 
   if (part.state === "output-denied") {
-    return <div className={styles.toolChipDenied}><Ban size={13} strokeWidth={2} />{toolLabel(name)} — rejected</div>;
+    return <div className={styles.toolChipDenied}><Ban size={13} strokeWidth={2} />{toolLabel(name)}: rejected</div>;
   }
 
   if (part.state === "output-error") {
-    return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)} — {part.errorText ?? "error"}</div>;
+    return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)}: {part.errorText ?? "error"}</div>;
   }
 
   if (part.state === "output-available") {
     const out = part.output as { ok?: boolean; error?: string; message?: string } | undefined;
     if (out && out.ok === false) {
-      return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)} — {out.message ?? out.error}</div>;
+      return <div className={styles.toolChipDenied}><TriangleAlert size={13} strokeWidth={2} />{toolLabel(name)}: {out.message ?? out.error}</div>;
     }
     if (isMutation) {
-      return <div className={styles.toolChipDone}><Check size={13} strokeWidth={2.4} />{toolLabel(name)} — done</div>;
+      return <div className={styles.toolChipDone}><Check size={13} strokeWidth={2.4} />{toolLabel(name)}: done</div>;
     }
     return <div className={styles.toolChip}><span className={styles.dot} />{toolLabel(name)}</div>;
   }

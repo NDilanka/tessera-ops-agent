@@ -203,7 +203,7 @@ export const copilotTools = {
         action: "subscription.extend_trial",
         entity: "subscription",
         entityId: trialSub.id,
-        detail: `Trial for ${customer.company} (${customerId}) extended ${days} day(s): ${trialSub.trialEndsAt} → ${newEnd}.`,
+        detail: `Trial for ${customer.company} (${customerId}) extended ${days} day(s), from ${trialSub.trialEndsAt} to ${newEnd}.`,
         toolCallId,
       });
       revalidateAll(customerId);
@@ -238,7 +238,7 @@ export const copilotTools = {
         action: "email.send",
         entity: "customer",
         entityId: customerId,
-        detail: `Email sent to ${customer.email} — subject: "${subject}".`,
+        detail: `Email sent to ${customer.email}. Subject: "${subject}".`,
         toolCallId,
       });
       revalidateAll(customerId);
@@ -269,7 +269,7 @@ export const copilotTools = {
         action: "ticket.status_change",
         entity: "ticket",
         entityId: ticketId,
-        detail: `Ticket ${ticketId} status changed ${previous} → ${status}.`,
+        detail: `Ticket ${ticketId} status changed from ${previous} to ${status}.`,
         toolCallId,
       });
       revalidateAll(ticket.customerId);

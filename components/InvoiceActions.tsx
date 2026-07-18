@@ -25,7 +25,7 @@ export function InvoiceActions({
   const canVoid = status === "open" || status === "paid";
 
   if (!canRefund && !canVoid) {
-    return <span className="muted">—</span>;
+    return <span className="tertiary">None</span>;
   }
 
   function confirm() {

@@ -7,17 +7,17 @@ import type {
   TicketPriority,
 } from "@/lib/types";
 
-type Tone = "green" | "blue" | "gray" | "amber" | "red" | "purple";
+type Tone = "green" | "blue" | "gray" | "amber" | "red";
 
 // Map the app's semantic tones onto the ios26.css system badge palette
-// (`.badge` + `.badge-*`). `amber` → the system orange tone.
+// (`.badge` + `.badge-*`). `amber` maps to the system orange tone; `blue` is the
+// app's accent tone and resolves to the unified petrol accent (`.badge-tint`).
 const TONE_CLASS: Record<Tone, string> = {
   green: "badge-green",
-  blue: "badge-blue",
+  blue: "badge-tint",
   gray: "badge-gray",
   amber: "badge-orange",
   red: "badge-red",
-  purple: "badge-purple",
 };
 
 export function Badge({
@@ -37,7 +37,7 @@ export function Badge({
 const PLAN_TONE: Record<Plan, Tone> = {
   starter: "gray",
   pro: "blue",
-  enterprise: "purple",
+  enterprise: "blue",
 };
 export function PlanBadge({ plan }: { plan: Plan }) {
   return <Badge tone={PLAN_TONE[plan]}>{plan}</Badge>;
@@ -68,8 +68,8 @@ export function SubscriptionStatusBadge({
 const INVOICE_STATUS_TONE: Record<InvoiceStatus, Tone> = {
   paid: "green",
   open: "blue",
-  // Purple avoids the orange collision with the "trial" status; void stays gray.
-  refunded: "purple",
+  // Refunded is a terminal, inert state, so it reads gray; void stays gray too.
+  refunded: "gray",
   void: "gray",
 };
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {

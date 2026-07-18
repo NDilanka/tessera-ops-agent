@@ -86,7 +86,7 @@ export async function changeTicketStatus(
     action: "ticket.status_change",
     entity: "ticket",
     entityId: ticketId,
-    detail: `Ticket ${ticketId} status changed ${ticket.status} → ${status}.`,
+    detail: `Ticket ${ticketId} status changed from ${ticket.status} to ${status}.`,
   });
 
   revalidatePath("/tickets");
