@@ -120,6 +120,12 @@ h3 {
 .select:focus-visible {
   box-shadow: 0 0 0 4px var(--focus-ring);
 }
+/* Native popup rows — best-effort theming where the browser honors it; the
+   popup itself follows the scheme via color-scheme on :root (ios26.css). */
+.select option {
+  background: var(--bg-2);
+  color: var(--label);
+}
 .select:disabled {
   opacity: 0.4;
   cursor: default;

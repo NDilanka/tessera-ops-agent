@@ -5,6 +5,11 @@ export function formatMoney(amount: number, currency: string): string {
   return `${currency} ${amount.toLocaleString("en-US")}`;
 }
 
+/** Lowercase data value → display label, e.g. "enterprise" → "Enterprise". */
+export function formatLabel(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 /** ISO timestamp → "Jul 10, 2026". */
 export function formatDate(iso: string): string {
   const d = new Date(iso);

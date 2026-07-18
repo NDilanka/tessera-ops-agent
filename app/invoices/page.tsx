@@ -4,7 +4,7 @@ import type { InvoiceStatus } from "@/lib/types";
 import { InvoiceStatusBadge } from "@/components/Badge";
 import { InvoiceActions } from "@/components/InvoiceActions";
 import { TableFilters } from "@/components/TableFilters";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney, formatDate, formatLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +42,7 @@ export default async function InvoicesPage({
           {
             param: "status",
             label: "Status",
-            options: STATUSES.map((s) => ({ value: s, label: s })),
+            options: STATUSES.map((s) => ({ value: s, label: formatLabel(s) })),
           },
         ]}
       />

@@ -4,7 +4,7 @@ import type { CustomerFilters } from "@/lib/queries";
 import type { Plan, CustomerStatus } from "@/lib/types";
 import { PlanBadge, CustomerStatusBadge } from "@/components/Badge";
 import { TableFilters } from "@/components/TableFilters";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatLabel } from "@/lib/format";
 
 const PLANS: Plan[] = ["starter", "pro", "enterprise"];
 const STATUSES: CustomerStatus[] = ["active", "trial", "churned"];
@@ -50,12 +50,12 @@ export default async function CustomersPage({
           {
             param: "plan",
             label: "Plan",
-            options: PLANS.map((p) => ({ value: p, label: p })),
+            options: PLANS.map((p) => ({ value: p, label: formatLabel(p) })),
           },
           {
             param: "status",
             label: "Status",
-            options: STATUSES.map((s) => ({ value: s, label: s })),
+            options: STATUSES.map((s) => ({ value: s, label: formatLabel(s) })),
           },
         ]}
       />

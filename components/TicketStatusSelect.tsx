@@ -4,6 +4,7 @@
 // server action, which updates the ticket and appends an audit entry.
 import { useState, useTransition } from "react";
 import { changeTicketStatus } from "@/lib/actions";
+import { formatLabel } from "@/lib/format";
 import type { TicketStatus } from "@/lib/types";
 
 const STATUSES: TicketStatus[] = ["open", "pending", "solved"];
@@ -40,7 +41,7 @@ export function TicketStatusSelect({
     >
       {STATUSES.map((s) => (
         <option key={s} value={s}>
-          {s}
+          {formatLabel(s)}
         </option>
       ))}
     </select>

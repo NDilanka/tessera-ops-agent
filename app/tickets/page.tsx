@@ -5,7 +5,7 @@ import type { TicketStatus, TicketPriority } from "@/lib/types";
 import { PriorityBadge } from "@/components/Badge";
 import { TicketStatusSelect } from "@/components/TicketStatusSelect";
 import { TableFilters } from "@/components/TableFilters";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatLabel } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -47,12 +47,12 @@ export default async function TicketsPage({
           {
             param: "status",
             label: "Status",
-            options: STATUSES.map((s) => ({ value: s, label: s })),
+            options: STATUSES.map((s) => ({ value: s, label: formatLabel(s) })),
           },
           {
             param: "priority",
             label: "Priority",
-            options: PRIORITIES.map((p) => ({ value: p, label: p })),
+            options: PRIORITIES.map((p) => ({ value: p, label: formatLabel(p) })),
           },
         ]}
       />
