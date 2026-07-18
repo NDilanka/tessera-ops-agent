@@ -453,18 +453,3 @@
   cursor: default;
   pointer-events: none;
 }
-
-/* --- Dark mode: deepen filled tint surfaces -------------------------------- */
-/* In dark mode the petrol --tint is a light teal; deepen these filled chrome
-   surfaces slightly so they read as solid affordances against the dark panel.
-   Content stays on --tint-contrast (near-black), which clears WCAG AA on both
-   the base and deepened tint. Scoped here because these are hashed CSS-module
-   classes (unreachable from globals.css). */
-@media (prefers-color-scheme: dark) {
-  .launcher,
-  .userMsg .bubble,
-  .send,
-  .approve {
-    background: color-mix(in srgb, var(--tint) 80%, black);
-  }
-}
