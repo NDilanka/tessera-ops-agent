@@ -10,7 +10,16 @@
 // `./load-env.js` MUST come first: it loads .env.local before lib/seed.js pulls
 // in lib/db.ts, which reads TURSO_* from process.env at import time.
 import "./load-env.js";
+import { DB_URL } from "../lib/db.js";
+import { assertSeedTarget } from "./seed-guard.js";
 import { runSeed } from "../lib/seed.js";
+
+// .env.local points TURSO_DATABASE_URL at the live public-demo database, and
+// runSeed() drops every table. Refuse anything but a local file unless the
+// operator opted in by name. DB_URL is what lib/db.ts actually resolved, so the
+// guard checks the same string the seed will use, and it runs before runSeed(),
+// so nothing is dropped when it refuses.
+assertSeedTarget(DB_URL, process.argv.slice(2));
 
 runSeed()
   .then((counts) => {
